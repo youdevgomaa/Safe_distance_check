@@ -1,0 +1,2 @@
+# <url> <file-name>   one free-licence (CC0 / CC BY / CC BY-SA / public domain) photo per line
+# Write each photo's author + licence in data/sample/CREDITS.md too.

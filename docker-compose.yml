@@ -1,0 +1,51 @@
+name: scx61-safedistance
+
+x-node: &node                   
+  image: scx61-safedistance:latest
+  networks: [clusternet]
+  working_dir: /app
+  volumes:
+    - .:/app                    
+  environment:
+    PYTHONPATH: /app/src        
+    OMP_NUM_THREADS: "1"         
+  shm_size: 1gb                  
+
+services:
+  node0:
+    <<: *node
+    build: .
+    hostname: node0
+    ports:
+      - "8000:8000"              
+    command: >
+      bash -c "ray start --head --port=6379 --num-cpus=2 --disable-usage-stats
+      && python src/distributed/app.py"
+    healthcheck:                 
+      test: ["CMD", "ray", "status"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  node1:
+    <<: *node
+    hostname: node1
+    command: ray start --address=node0:6379 --num-cpus=2 --disable-usage-stats --block
+    restart: unless-stopped       
+    depends_on:
+      node0:
+        condition: service_healthy
+
+  node2:
+    <<: *node
+    hostname: node2
+    command: ray start --address=node0:6379 --num-cpus=2 --disable-usage-stats --block
+    restart: unless-stopped
+    depends_on:
+      node0:
+        condition: service_healthy
+
+networks:
+  clusternet:
+    driver: bridge
