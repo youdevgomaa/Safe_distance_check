@@ -12,5 +12,3 @@ Yossif Gomaa, Mohamed Ayman, Mahmoud Yousry  (leader), Mohamed Hany, Mostafa Moh
 Following too closely is a common cause of rear-end crashes. Checking thousands of aerial
 photos with a neural network is too slow for one process, so we spread the work over a
 3-node Ray cluster.
-
-_(The full README with all 12 sections comes in the last commit.)_
