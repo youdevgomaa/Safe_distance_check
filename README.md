@@ -4,9 +4,9 @@
 than 1 m to the car in front or behind them in the same lane.**
 
 ## Team
-SCx61 Distributed Computing - Faculty of Computers and AI, Benha University - Fall 2026
+Mo Distributed Computing - Faculty of Computers and AI, Benha University - Fall 2026
 
-Yossif Gomaa (leader), Mohamed Ayman, Mahmoud Yousry, Mohamed Hany, Mostafa Mohamed, Ahmed Sameh
+Yossif Gomaa, Mohamed Ayman, Mahmoud Yousry  (leader), Mohamed Hany, Mostafa Mohamed, Ahmed Sameh
 
 ## The problem
 Following too closely is a common cause of rear-end crashes. Checking thousands of aerial
