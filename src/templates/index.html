@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safe Distance Checker</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+      --brand: #2563eb; --brand-dark: #1d4ed8;
+      --bad: #dc2626; --bad-bg: #fef2f2; --good: #16a34a; --good-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+
+    /* ---------- top bar ---------- */
+    header { background: var(--ink); color: #fff; }
+    .bar { max-width: 1100px; margin: auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .logo svg { width: 28px; height: 28px; }
+    .nodes { display: flex; gap: 6px; align-items: center; font-size: .8rem; color: #cbd5e1; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #e2e8f0; font-size: .8rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+
+    main { max-width: 1100px; margin: auto; padding: 28px 20px 60px; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    .lead { margin: 0 0 22px; color: var(--muted); }
+    .lead b { color: var(--ink); }
+
+    /* ---------- upload ---------- */
+    .upload { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .drop { display: block; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 34px 20px; text-align: center; cursor: pointer; transition: .15s; }
+    .drop:hover, .drop.over { border-color: var(--brand); background: #eff6ff; }
+    .drop svg { width: 44px; height: 44px; color: var(--brand); }
+    .drop strong { display: block; margin-top: 8px; font-size: 1.05rem; }
+    .drop span { color: var(--muted); font-size: .9rem; }
+    .drop input { display: none; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; margin-top: 14px; }
+    .thumbs img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .count { color: var(--muted); font-size: .9rem; }
+    button { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 12px 22px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--brand-dark); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .alert { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+
+    /* ---------- summary ---------- */
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 28px 0 8px; }
+    .stat { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .stat small { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .stat div { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    .stat.bad div { color: var(--bad); } .stat.good div { color: var(--good); }
+    .stat .machines { font-size: 1rem; padding-top: 8px; }
+
+    /* ---------- result cards ---------- */
+    .card { background: var(--card); border-radius: 14px; margin-top: 18px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .card-head h3 { margin: 0; font-size: 1rem; word-break: break-all; }
+    .badges { display: flex; gap: 8px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .badge.good { background: var(--good-bg); color: var(--good); }
+    .badge.node { background: #eef2ff; color: #4338ca; }
+    .card-body { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; padding: 18px; }
+    .card-body img { width: 100%; border-radius: 10px; cursor: zoom-in; display: block; }
+    .pairs { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: .92rem; }
+    .pairs ul { margin: 6px 0 0; padding-left: 18px; }
+    .allgood { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--good-bg); color: var(--good); font-weight: 600; font-size: .92rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th { text-align: left; color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    td { padding: 8px; border-bottom: 1px solid var(--line); }
+    tr.unsafe td { background: var(--bad-bg); }
+    .tag { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; color: #fff; font-weight: 700; font-size: .8rem; }
+    .tag.bad { background: var(--bad); } .tag.good { background: var(--good); }
+    .gap-bad { color: var(--bad); font-weight: 700; }
+    .muted { color: var(--muted); }
+    .error-body { padding: 18px; color: var(--bad); }
+
+    .legend { display: flex; gap: 18px; margin-top: 26px; color: var(--muted); font-size: .85rem; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .note { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+
+    /* ---------- loading overlay + image zoom ---------- */
+    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: none; align-items: center; justify-content: center; z-index: 10; }
+    .overlay.show { display: flex; }
+    .loading { background: #fff; padding: 26px 34px; border-radius: 14px; text-align: center; }
+    .spinner { width: 42px; height: 42px; border: 4px solid #dbeafe; border-top-color: var(--brand); border-radius: 50%; margin: 0 auto 12px; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 20; cursor: zoom-out; }
+    .zoom.show { display: flex; }
+    .zoom img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .card-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17h-2v-5l2-5h11l3 5h2v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>
+        </svg>
+        Safe Distance Checker
+      </div>
+      <div class="nodes">
+        Ray cluster:
+        {% for n in nodes %}<span class="chip"><span class="dot"></span>{{ n }}</span>{% endfor %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Is every car keeping its distance?</h1>
+    <p class="lead">Upload <b>satellite</b> or straight-down drone photos. Each vehicle closer than <b>{{ limit }} m</b> to the vehicle in front of or behind it <b>in the same lane</b> is marked in red.</p>
+
+    <form class="upload" id="form" method="post" enctype="multipart/form-data">
+      <label class="drop" id="drop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+        </svg>
+        <strong>Drop satellite photos here, or click to browse</strong>
+        <span>Up to {{ max_files }} photos · {{ max_mb }} MB in total · JPG / PNG</span>
+        <input type="file" id="photos" name="photos" accept="image/*" multiple>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="actions">
+        <span class="count" id="count">No photos selected</span>
+        <button type="submit" id="go" disabled>Check distances</button>
+      </div>
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    </form>
+
+    {% if summary %}
+      <div class="stats">
+        <div class="stat"><small>Photos</small><div>{{ summary.photos }}</div></div>
+        <div class="stat"><small>Vehicles found</small><div>{{ summary.vehicles }}</div></div>
+        <div class="stat {{ 'bad' if summary.unsafe_cars else 'good' }}"><small>Too close</small><div>{{ summary.unsafe_cars }}</div></div>
+        <div class="stat"><small>Time</small><div>{{ summary.seconds }} s</div></div>
+        <div class="stat"><small>Machines used</small><div class="machines">{{ summary.machines|join(', ') or '—' }}</div></div>
+      </div>
+    {% endif %}
+
+    {% for r in results %}
+      <section class="card">
+        <div class="card-head">
+          <h3>{{ r.name }}</h3>
+          <div class="badges">
+            {% if r.error %}
+              <span class="badge bad">Error</span>
+            {% else %}
+              {% set bad = r.rows|selectattr('unsafe')|list|length %}
+              {% if bad %}<span class="badge bad">{{ bad }} too close</span>{% else %}<span class="badge good">All safe</span>{% endif %}
+              {% if r.hosts %}<span class="badge node">strips: {{ r.hosts|join(" · ") }} · whole photo: {{ r.whole_host }}</span>{% else %}<span class="badge node">checked by: {{ r.whole_host }}</span>{% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        {% if r.error %}
+          <div class="error-body">Could not check this file: {{ r.error }}</div>
+        {% else %}
+          <div class="card-body">
+            <img src="data:image/jpeg;base64,{{ r.image }}" alt="Result for {{ r.name }}" class="zoomable">
+            <div>
+              {% if r.unsafe %}
+                <div class="pairs"><b>Not keeping the safe distance:</b>
+                  <ul>{% for p in r.unsafe %}<li>Vehicle {{ p.a }} ↔ vehicle {{ p.b }}: about <b>{{ p.distance_m }} m</b></li>{% endfor %}</ul>
+                </div>
+              {% elif r.rows %}
+                <div class="allgood">All vehicles keep at least {{ limit }} m.</div>
+              {% endif %}
+              <p class="muted" style="font-size:.85rem;margin:0 0 10px">{% if r.hosts %}{{ r.hosts|length }} strips + 1 whole-photo pass found {{ r.pieces }} piece(s) → joined into {{ r.rows|length }} vehicle(s).{% else %}Small photo: checked whole, in 1 task ({{ r.rows|length }} vehicle(s)).{% endif %}</p>
+
+              {% if r.rows %}
+                <table>
+                  <tr><th>#</th><th>Type</th><th>Sure</th><th>Closest in lane</th><th>Gap</th></tr>
+                  {% for c in r.rows %}
+                    <tr class="{{ 'unsafe' if c.unsafe }}">
+                      <td><span class="tag {{ 'bad' if c.unsafe else 'good' }}">{{ c.id }}</span></td>
+                      <td>{{ c.type }}</td>
+                      <td>{{ c.confidence }}%</td>
+                      {% if c.nearest %}
+                        <td>vehicle {{ c.nearest.car }}</td>
+                        <td class="{{ 'gap-bad' if c.unsafe }}">{{ c.nearest.distance_m }} m</td>
+                      {% else %}
+                        <td class="muted" colspan="2">no vehicle in its lane</td>
+                      {% endif %}
+                    </tr>
+                  {% endfor %}
+                </table>
+              {% else %}
+                <p class="muted">No vehicles found in this photo.</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    {% endfor %}
+
+    <div class="legend">
+      <span><span class="tag bad">&nbsp;</span> closer than {{ limit }} m to the next vehicle in its lane</span>
+      <span><span class="tag good">&nbsp;</span> keeping a safe distance</span>
+    </div>
+    <p class="note">Distances are estimates from a single photo (each vehicle's length is used as a ruler: a car is about 4.5 m long), not exact measurements.
+      The gap is the shortest distance between the two rotated vehicle outlines.</p>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="loading"><div class="spinner"></div><b>Checking photos…</b><br><span class="muted">spread over {{ nodes|length }} machine(s)</span></div>
+  </div>
+  <div class="zoom" id="zoom"><img alt="Enlarged result"></div>
+
+  <script>
+    const MAX_FILES = {{ max_files }};
+    const input = document.getElementById("photos");
+    const drop = document.getElementById("drop");
+    const thumbs = document.getElementById("thumbs");
+    const count = document.getElementById("count");
+    const go = document.getElementById("go");
+
+    function showSelection() {
+      const files = [...input.files];
+      thumbs.replaceChildren(...files.map(f => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(f);
+        img.alt = f.name;
+        return img;
+      }));
+      const tooMany = files.length > MAX_FILES;
+      count.textContent = files.length === 0 ? "No photos selected"
+        : tooMany ? `${files.length} photos — too many, max ${MAX_FILES}`
+        : `${files.length} photo${files.length > 1 ? "s" : ""} selected`;
+      count.style.color = tooMany ? "var(--bad)" : "";
+      go.disabled = files.length === 0 || tooMany;
+    }
+
+    input.addEventListener("change", showSelection);
+    ["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", ev => { input.files = ev.dataTransfer.files; showSelection(); });
+
+    document.getElementById("form").addEventListener("submit", () => {
+      go.disabled = true;
+      document.getElementById("overlay").classList.add("show");
+    });
+
+    const zoom = document.getElementById("zoom");
+    document.querySelectorAll(".zoomable").forEach(img => img.addEventListener("click", () => {
+      zoom.querySelector("img").src = img.src;
+      zoom.classList.add("show");
+    }));
+    zoom.addEventListener("click", () => zoom.classList.remove("show"));
+  </script>
+</body>
+</html>
