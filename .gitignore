@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets: never commit these (use .env.example with empty values)
+.env
+*.key
+*.pem
+
+# Data: big datasets stay out of Git (data/download.sh fetches them)
+data/raw/
+data/local/
+*.zip
+
+# Model weights are downloaded inside the Docker image, not committed
+*.pt
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
