@@ -21,7 +21,7 @@ SCx61 Distributed Computing · Faculty of Computers and AI, Benha University · 
 | Ahmed Sameh | [@Ahmedsamehemam](https://github.com/Ahmedsamehemam) |
 
 ## 2. Demo
-- Video (3–5 min): **TODO: link**
+- Video (3:46, English narration and captions): [watch the demo on Google Drive](https://drive.google.com/file/d/1NoB_W76fHHHsrCFsu67Tj1bPCk-Sp01s/view)
 - Screenshot of a result: `docs/screenshots/result.png`
 
 ## 3. The problem
