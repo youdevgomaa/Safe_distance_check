@@ -114,4 +114,4 @@ Python 3.11 · Docker 29 + Docker Compose · Ray 2.60.0 · Ultralytics 8.4.243 (
 ## 12. Acknowledgements
 SCx61 Distributed Computing, Faculty of Computers and AI, Benha University — instructor
 and TA. YOLOv8-OBB by Ultralytics, trained on the DOTA dataset. Photo credits:
-`data/sample/CREDITS.md`. LinkedIn post: **TODO: link**.
+`data/sample/CREDITS.md`. LinkedIn post: [read it here](https://lnkd.in/p/dDmcGe6e).
