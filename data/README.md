@@ -15,8 +15,19 @@ Only put photos in `sample/` that we may publish: photos we took ourselves, or p
 with a free licence (CC0, CC BY, CC BY-SA, public domain). Write every photo's source,
 author and licence in `sample/CREDITS.md`. Stock photos with watermarks are NOT allowed.
 
+## Where the sample photos come from
+The 4 photos in `sample/` are crops of CC BY 4.0 drone maps from
+[OpenAerialMap](https://openaerialmap.org) (credits in `sample/CREDITS.md`).
+`fetch_oam.py` rebuilds them from map tiles; each line of `oam_sources.txt` is one area
+(`name zoom west south east north tile-url`). With the cluster running:
+
+```bash
+docker compose exec node0 python data/fetch_oam.py                 # -> data/sample/
+docker compose exec node0 python data/fetch_oam.py --out data/raw  # e.g. a bigger list
+```
+
 ## Fetch bigger sets
-Put one line per photo in `sources.txt` (`<url> <file-name>`), then:
+For single photo files, put one line per photo in `sources.txt` (`<url> <file-name>`), then:
 
 ```bash
 bash data/download.sh

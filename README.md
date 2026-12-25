@@ -4,19 +4,21 @@
 1 m to the car in front or behind them in the same lane. 1.98× faster on 6 workers, with
 exactly the same answer as the serial version.**
 
-![result](docs/screenshots/result.png) <!-- TODO: add a screenshot of the website with a free-licence photo -->
+![The website after checking one photo: red boxes are closer than 1 m](docs/screenshots/result.png)
+
+*Photo: Biscuit Run Parking Lot, WebODM (OpenAerialMap uploader), CC BY 4.0, via OpenAerialMap; boxes added by our program.*
 
 ## 1. Team
 SCx61 Distributed Computing · Faculty of Computers and AI, Benha University · Fall 2026
 
 | Name | GitHub |
 |---|---|
-| Yossif Gomaa (team leader) | @TODO |
-| Mohamed Ayman | @TODO |
-| Mahmoud Yousry | @TODO |
-| Mohamed Hany | @TODO |
-| Mostafa Mohamed | @TODO |
-| Ahmed Sameh | @TODO |
+| Yossif Gomaa (team leader) | [@youdevgomaa](https://github.com/youdevgomaa) |
+| Mohamed Ayman | [@mohamedalshafei88-design](https://github.com/mohamedalshafei88-design) |
+| Mahmoud Yousry | [@MahmoudYousry4](https://github.com/MahmoudYousry4) |
+| Mohamed Hany | [@mh2505299-png](https://github.com/mh2505299-png) |
+| Mostafa Mohamed | [@Muztafa-del](https://github.com/Muztafa-del) |
+| Ahmed Sameh | [@Ahmedsamehemam](https://github.com/Ahmedsamehemam) |
 
 ## 2. Demo
 - Video (3–5 min): **TODO: link**
@@ -45,7 +47,7 @@ the photos one by one; a cluster checks many at the same time.
 
 ## 5. Quick start
 ```bash
-git clone https://github.com/TODO/scx61-TEAM-safedistance.git && cd scx61-TEAM-safedistance
+git clone https://github.com/youdevgomaa/Safe_distance_check.git && cd Safe_distance_check
 docker compose up -d --build        # 3 nodes; first build downloads PyTorch + the model
 make serial                         # E1: serial baseline on data/sample
 make run                            # distributed version on 6 workers
@@ -102,7 +104,8 @@ photo. Full report: [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md).
   In satellite photos 1 px ≈ 0.3–0.5 m, so a 1 m gap is only 2–3 px wide.
 - The model misses some vehicles (e.g. snow-covered cars, large trucks).
 - The same-lane rule can miss a car that is changing lanes or on a sharp curve.
-- `data/sample/` needs free-licence photos (see `data/README.md`).
+- The rule is meant for traffic lanes: in parking lots, cars parked nose to nose are marked
+  red too (e.g. `costco_opening_day.jpg`).
 
 ## 11. Tech stack
 Python 3.11 · Docker 29 + Docker Compose · Ray 2.60.0 · Ultralytics 8.4.243 (YOLOv8s-OBB)

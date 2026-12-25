@@ -1,0 +1,7 @@
+# Straight-down photos rebuilt from OpenAerialMap tiles (all CC BY 4.0, see sample/CREDITS.md).
+# name  zoom  west  south  east  north  tile-url
+# zoom 20 = about 0.12 m per pixel, the scale the vehicle model was trained on.
+costco_opening_day     20  -97.73333  32.74908  -97.73012  32.75082  https://tiles.openaerialmap.org/67d5cf7bc8ccd45a00aa75a8/0/67d5cf7bc8ccd45a00aa75a9/{z}/{x}/{y}
+costco_2024            20  -97.73333  32.74908  -97.73012  32.75082  https://tiles.openaerialmap.org/6750540145a81f00013497de/0/6750540145a81f00013497df/{z}/{x}/{y}
+northglenn_strip_mall  20  -104.96475 39.89813  -104.96217 39.89946  https://tiles.openaerialmap.org/6a8750b7510aa7ee517f3ab8/0/6a8750b7510aa7ee517f3ab9/{z}/{x}/{y}
+biscuit_run_lot        20  -78.50930  37.98080  -78.50815  37.98170  https://tiles.openaerialmap.org/68e30e1f0786cc228414afed/0/68e30e1f0786cc228414afee/{z}/{x}/{y}
